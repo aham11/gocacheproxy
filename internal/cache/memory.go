@@ -9,7 +9,7 @@ type Memory struct {
 	store map[string][]byte
 }
 
-func NewMempry() *Memory {
+func NewMemory() *Memory {
 	return &Memory{
 		store: make(map[string][]byte),
 	}
@@ -17,7 +17,7 @@ func NewMempry() *Memory {
 
 func (m *Memory) Get(key string) ([]byte, bool) {
 	m.mu.RLock()
-	defer m.mu.RLocker()
+	defer m.mu.RUnlock()
 
 	value, ok := m.store[key]
 	return value, ok
