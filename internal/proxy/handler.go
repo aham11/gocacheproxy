@@ -2,6 +2,7 @@ package proxy
 
 import (
 	"fmt"
+	"io"
 	"log"
 	"net/http"
 )
@@ -27,7 +28,18 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintf(w, "CACHE HIT: %s\n", value)
 		return
 	}
-	body := []byte("fake upstream response for" + key)
+	url := "https://jsonplaceholder.typicode.com" + key
+	resp, err := http.Get(url)
+	if err != nil {
+		http.Error(w, "upstream request failed", http.StatusBadGateway)
+		return
+	}
+	defer resp.Body.Close()
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		http.Error(w, "failed to read upstream body", http.StatusInternalServerError)
+		return
+	}
 	h.cache.Set(key, body)
-	fmt.Fprintf(w, "CACHE MISS: %s\n", body)
+	fmt.Fprintf(w, "CACHE MISS: \n%s", body)
 }
