@@ -10,7 +10,7 @@ import (
 
 func main() {
 	c := cache.NewMemory()
-	h := proxy.NewHandler(c)
+	h := proxy.NewHandler(c, "https://jsonplaceholder.typicode.com")
 	log.Println("server listening on : 8082")
 	log.Fatal(http.ListenAndServe(":8082", h))
 }

@@ -15,12 +15,14 @@ type Cache interface {
 type Handler struct {
 	cache  Cache
 	client *http.Client
+	target string
 }
 
-func NewHandler(cache Cache) *Handler {
+func NewHandler(cache Cache, target string) *Handler {
 	return &Handler{
 		cache:  cache,
 		client: http.DefaultClient,
+		target: target,
 	}
 }
 func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -30,7 +32,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintf(w, "CACHE HIT: %s\n", value)
 		return
 	}
-	url := "https://jsonplaceholder.typicode.com" + key
+	url := h.target + key
 	resp, err := h.client.Get(url)
 	if err != nil {
 		http.Error(w, "upstream request failed", http.StatusBadGateway)
