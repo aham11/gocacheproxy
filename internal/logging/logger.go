@@ -1,8 +1,8 @@
 package logging
 
 import (
-	"log"
+	"log/slog"
 	"os"
 )
 
-var Logger = log.New(os.Stdout, "[gocacheproxy]", log.LstdFlags)
+var Logger = slog.New(slog.NewTextHandler(os.Stdout, nil))
