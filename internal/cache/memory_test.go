@@ -48,7 +48,23 @@ func TestMemoryGet(t *testing.T) {
 		})
 	}
 }
+func TestMemoryConcurrentAccess(t *testing.T) {
+	cache := NewMemory()
 
+	done := make(chan struct{})
+
+	for range 100 {
+		go func() {
+			cache.Set("key", []byte("value"))
+			cache.Get("key")
+			done <- struct{}{}
+		}()
+	}
+
+	for range 100 {
+		<-done
+	}
+}
 func fatal(t *testing.T, got, want any) {
 	t.Helper()
 	t.Fatalf("got %v, want %v", got, want)
