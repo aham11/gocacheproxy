@@ -65,8 +65,23 @@ func TestMemoryConcurrentAccess(t *testing.T) {
 		<-done
 	}
 }
+func TestMemoryOverwriteValue(t *testing.T) {
+	cache := NewMemory()
+
+	cache.Set("key", []byte("first"))
+	cache.Set("key", []byte("second"))
+
+	got, found := cache.Get("key")
+
+	if !found {
+		fatal(t, found, true)
+	}
+
+	if string(got) != "second" {
+		fatal(t, string(got), "second")
+	}
+}
 func fatal(t *testing.T, got, want any) {
 	t.Helper()
 	t.Fatalf("got %v, want %v", got, want)
 }
-
